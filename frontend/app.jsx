@@ -41,14 +41,17 @@ function Login() {
         <h1>
           Ask a question.
           <br />
-          <i>Watch it move.</i>
+          <i>See the results live.</i>
         </h1>
         <p>
-          Share one link. Anyone can vote, and everyone sees the results as they
-          come in.
+          Share one link. Guests vote without signing in, and the results update
+          instantly.
         </p>
         <div className="example">
-          <small>EXAMPLE POLL</small>
+          <div className="line">
+            <small>Sample poll</small>
+            <span>64 votes</span>
+          </div>
           <h3>What should we build next?</h3>
           <Bars
             poll={{
@@ -60,8 +63,9 @@ function Login() {
         </div>
       </div>
       <form onSubmit={submit}>
+        <small>Creator access</small>
         <h2>{signup ? "Create an account" : "Welcome back"}</h2>
-        <p>Only poll creators need an account.</p>
+        <p>Create and manage your live polls here.</p>
         <label>
           Username
           <input
@@ -159,6 +163,7 @@ function Create() {
         <button>Create poll →</button>
       </form>
       <div>
+        <small>Your collection</small>
         <h2>Recent polls</h2>
         {!rows.length && <p>Your polls will appear here.</p>}
         {rows.map((p) => (
@@ -179,7 +184,7 @@ function Bars({ poll, choice }) {
     const count = poll.counts[i],
       percent = Math.round((100 * count) / (total(poll) || 1));
     return (
-      <div key={i} className="bar">
+      <div key={i} className="bar" data-color={i % 3}>
         <div className="line">
           <b>
             {choice === i ? "✓ " : ""}
@@ -317,8 +322,38 @@ function App() {
   }, []);
   return (
     <>
+      <svg
+        className="silk"
+        viewBox="0 0 1440 650"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {Array.from({ length: 38 }, (_, i) => (
+          <path
+            key={i}
+            d={`M-10 ${160 + i * 9} C400 ${820 - i * 13} 540 ${230 + i * 17} 950 ${335 + i * 5} S1310 ${18 + i * 11} 1450 ${42 + i * 7}`}
+          />
+        ))}
+      </svg>
       <header>
-        <a href="/">◩ PulsePoll</a>
+        <a className="brand" href="/">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 40 40"
+            width="38"
+            height="38"
+            fill="none"
+            stroke="currentColor"
+          >
+            <path d="M20 1 39 20 20 39 1 20Z" />
+            <path
+              d="M13 18v7m7-15v20m7-16v11"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
+          PulsePoll
+        </a>
         {user?.name ? (
           <button
             className="quiet"
@@ -329,8 +364,10 @@ function App() {
           >
             Log out · {user.name}
           </button>
+        ) : id ? (
+          <a href="/">Create a poll →</a>
         ) : (
-          id && <a href="/">Create a poll</a>
+          <small className="tag">Real-time voting</small>
         )}
       </header>
       <main>
