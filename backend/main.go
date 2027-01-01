@@ -160,6 +160,36 @@ func main() {
 		log.Fatal("Invalid Redis settings")
 	}
 	bus = redis.NewClient(opt)
+	// Check both dependencies independently. Never log raw errors or credentials.
+	go func() {
+		for attempt := 0; attempt < 3; attempt++ {
+			check, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+			re := bus.Ping(check).Err()
+			me := client.Ping(check, nil)
+			cancel()
+			for name, err := range map[string]error{"Redis": re, "MongoDB": me} {
+				status := "connected"
+				if err != nil {
+					msg := strings.ToLower(err.Error())
+					switch {
+					case strings.Contains(msg, "auth"), strings.Contains(msg, "wrongpass"):
+						status = "authentication failed"
+					case strings.Contains(msg, "lookup"):
+						status = "DNS failure"
+					case strings.Contains(msg, "tls"), strings.Contains(msg, "x509"):
+						status = "TLS failure"
+					default:
+						status = "unreachable; check network access and endpoint"
+					}
+				}
+				log.Printf("Startup check %s: %s", name, status)
+			}
+			if re == nil && me == nil {
+				return
+			}
+			time.Sleep(15 * time.Second)
+		}
+	}()
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
