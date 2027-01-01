@@ -1,8 +1,8 @@
 :root {
-  --ink: #101e30;
-  --gold: #efd19a;
-  --ivory: #fcf9f1;
-  --muted: #526071;
+  --ink: #fff7ee;
+  --gold: #e6be81;
+  --ivory: #faf5ef;
+  --muted: #cec3bf;
   --serif: Georgia, "Times New Roman", serif;
 }
 * {
@@ -13,9 +13,10 @@ body {
   min-height: 100vh;
   position: relative;
   isolation: isolate;
+  color-scheme: dark;
   background:
-    radial-gradient(ellipse at 78% 38%, #193957, transparent 58%),
-    linear-gradient(130deg, #12273d, #060e1a 80%);
+    radial-gradient(ellipse at 78% 38%, #590a18, transparent 58%),
+    linear-gradient(130deg, #130c0e, #070707 80%);
   color: var(--ivory);
   font:
     16px/1.5 "Segoe UI",
@@ -29,9 +30,9 @@ body {
   width: 100%;
   height: 75vh;
   fill: none;
-  stroke: #eec383;
+  stroke: #e32640;
   stroke-width: 0.7;
-  opacity: 0.34;
+  opacity: 0.54;
   z-index: -1;
   pointer-events: none;
 }
@@ -100,7 +101,7 @@ h3,
 }
 p {
   margin: 10px 0 20px;
-  color: #c5d1df;
+  color: #d1c6c2;
   max-width: 46ch;
 }
 small {
@@ -129,13 +130,14 @@ small:before {
 form,
 article {
   padding: clamp(25px, 3.5vw, 48px);
-  background: linear-gradient(130deg, #fffef9, #f7f1e6);
+  backdrop-filter: blur(16px);
+  background: linear-gradient(130deg, #241d1fee, #101010f5);
   color: var(--ink);
   border-radius: 22px;
   box-shadow:
-    0 22px 70px #010b1966,
-    inset 0 0 0 6px var(--ivory),
-    inset 0 0 0 7px #b997583e;
+    0 22px 70px #0009,
+    inset 0 0 0 6px #171416,
+    inset 0 0 0 7px #dfbd7947;
 }
 article {
   max-width: 680px;
@@ -143,7 +145,7 @@ article {
 }
 form small,
 article small {
-  color: #805925;
+  color: #e6be81;
 }
 form p,
 article p {
@@ -152,7 +154,7 @@ article p {
 .example,
 .item {
   display: block;
-  background: #102339ed;
+  background: #171416ec;
   border: 1px solid #dabb8259;
   padding: 24px 28px;
   border-radius: 17px;
@@ -162,7 +164,7 @@ article p {
 }
 .example span {
   font-size: 13px;
-  color: #e0e7ef;
+  color: #e8ded8;
 }
 .item {
   position: relative;
@@ -204,27 +206,28 @@ button {
 input {
   width: 100%;
   color: var(--ink);
-  background: #ffffffad;
-  border-color: #d6d1c7;
+  background: #0d0c0d;
+  border-color: #796865;
   font-weight: 400;
 }
 input::placeholder {
-  color: #687282;
+  color: #b6aba8;
 }
 button {
   cursor: pointer;
   font-weight: 600;
-  color: #fff4d9;
-  background: #132942;
+  color: #fff;
+  background: linear-gradient(110deg, #921025, #c01430);
   transition:
     background 0.2s,
     box-shadow 0.2s;
 }
 button:hover {
-  background: #234563;
+  box-shadow: 0 4px 20px #b1122640;
+  background: linear-gradient(110deg, #af1128, #d71939);
 }
 :focus-visible {
-  outline: 3px solid #c08b37;
+  outline: 3px solid #e6be81;
   outline-offset: 3px;
 }
 button:disabled {
@@ -232,7 +235,7 @@ button:disabled {
 }
 .quiet {
   background: transparent;
-  color: #715020;
+  color: #e6be81;
   font-size: 14px;
   padding: 10px 4px;
 }
@@ -251,16 +254,16 @@ form > button,
 }
 form > button:not(.quiet) {
   margin-top: 20px;
-  box-shadow: 0 6px 15px #0d23341a;
+  box-shadow: 0 6px 15px #b1122638;
 }
 form > button.quiet {
   margin-bottom: 0;
 }
 .option {
   text-align: left;
-  background: #fffdf8;
+  background: #141113;
   color: var(--ink);
-  border-color: #d7cdba;
+  border-color: #786566;
   display: flex;
   gap: 12px;
   align-items: center;
@@ -270,16 +273,16 @@ form > button.quiet {
   flex: none;
   width: 13px;
   height: 13px;
-  border: 1px solid #97733f;
+  border: 1px solid #d4af77;
   border-radius: 50%;
 }
 .option:hover {
-  background: #f3e7ce;
-  border-color: #ac843f;
+  background: #441322;
+  border-color: #e6be81;
 }
 strong {
   display: block;
-  color: #a52737;
+  color: #ff8994;
   font-size: 14px;
 }
 .bar {
@@ -295,7 +298,7 @@ strong {
   border-radius: 8px;
   overflow: hidden;
   margin-top: 7px;
-  background: #dedcd5;
+  background: #393436;
 }
 .example .track {
   background: #ffffff1c;
@@ -307,10 +310,10 @@ strong {
   background: linear-gradient(90deg, #b78438, #f4d69b);
 }
 [data-color="1"] .track div {
-  background: linear-gradient(90deg, #26867e, #83d2bb);
+  background: linear-gradient(90deg, #c51431, #ff5264);
 }
 [data-color="2"] .track div {
-  background: linear-gradient(90deg, #697ea9, #acbfec);
+  background: linear-gradient(90deg, #b66864, #ffc4a5);
 }
 span,
 .line button {
@@ -318,7 +321,7 @@ span,
 }
 hr {
   border: none;
-  border-top: 1px solid #d6cdbd;
+  border-top: 1px solid #574440;
   margin: 26px 0;
 }
 article h3 {
