@@ -12,6 +12,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"regexp"
 	"strings"
@@ -105,11 +106,53 @@ func auth(c *gin.Context) {
 	cookie(c, "session", s, 86400)
 	c.JSON(200, gin.H{"name": name})
 }
+
+// Accept copied dotenv assignments and quoted values without logging credentials.
+func mongoURI(raw string) string {
+	s := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(raw), "MONGO_URI="))
+	if len(s) >= 2 && (s[0] == '"' || s[0] == 39) && s[len(s)-1] == s[0] {
+		s = strings.TrimSpace(s[1 : len(s)-1])
+	}
+	// Escape literal @ within credentials. Leave pre-encoded passwords unchanged.
+	if strings.HasPrefix(s, "mongodb+srv://") {
+		authority, _, _ := strings.Cut(strings.TrimPrefix(s, "mongodb+srv://"), "/")
+		if i := strings.LastIndexByte(authority, '@'); i >= 0 && strings.Contains(authority[:i], "@") {
+			s = "mongodb+srv://" + strings.ReplaceAll(authority[:i], "@", "%40") + s[len("mongodb+srv://")+i:]
+		}
+	}
+	return s
+}
+
+// The driver error may include secrets. Return only fixed messages.
+func mongoFailure(uri string, err error) string {
+	msg := strings.ToLower(err.Error())
+	switch {
+	case !strings.HasPrefix(uri, "mongodb+srv://") && !strings.HasPrefix(uri, "mongodb://"):
+		return "MONGO_URI: expected mongodb+srv:// or mongodb://"
+	case strings.Contains(msg, "no such host"), strings.Contains(msg, "lookup "), strings.Contains(msg, "dns"), strings.Contains(msg, "srv record"):
+		return "MONGO_URI: DNS lookup failed. Check the Atlas hostname and SRV records."
+	case strings.Contains(msg, "escape"), strings.Contains(msg, "password"), strings.Contains(msg, "user info"):
+		return "MONGO_URI: invalid credentials format. URL-encode the database password once."
+	default:
+		return "MONGO_URI: invalid connection string. Check host, port and URI options."
+	}
+}
 func main() {
 	ctx := context.Background()
-	client, e := mongo.Connect(ctx, options.Client().ApplyURI(env("MONGO_URI", "mongodb://127.0.0.1:27017")).SetServerSelectionTimeout(5*time.Second))
+	uri := mongoURI(env("MONGO_URI", "mongodb://127.0.0.1:27017"))
+	for _, marker := range []string{"<db_password>", "<password>"} {
+		if strings.Contains(uri, marker) {
+			pw := os.Getenv("MONGO_PASSWORD")
+			if pw == "" {
+				log.Fatal("MONGO_URI: Atlas placeholder found. Set MONGO_PASSWORD separately.")
+			}
+			uri = strings.Replace(uri, marker, strings.ReplaceAll(url.QueryEscape(pw), "+", "%20"), 1)
+			break
+		}
+	}
+	client, e := mongo.Connect(ctx, options.Client().ApplyURI(uri).SetServerSelectionTimeout(5*time.Second))
 	if e != nil {
-		log.Fatal("Invalid MongoDB settings")
+		log.Fatal(mongoFailure(uri, e))
 	}
 	db = client.Database("pulsepoll")
 	opt, e := redis.ParseURL(env("REDIS_URL", "redis://127.0.0.1:6379"))
