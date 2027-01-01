@@ -383,3 +383,10 @@ article h3 {
     transition: none !important;
   }
 }
+
+article label .line button {
+  flex: none;
+}
+.item:after {
+  content: "→";
+}
